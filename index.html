@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Community Post Scenarios</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #ffffff;
+      --bg2:       #f5f4f0;
+      --bg3:       #eeecea;
+      --text:      #1a1a18;
+      --text2:     #5a5a56;
+      --text3:     #8a8a84;
+      --border:    rgba(0,0,0,0.12);
+      --border2:   rgba(0,0,0,0.22);
+      --r-md:      8px;
+      --r-lg:      12px;
+
+      --success-bg: #eaf3de; --success-text: #3b6d11;
+      --warning-bg: #faeeda; --warning-text: #854f0b;
+      --danger-bg:  #fcebeb; --danger-text:  #a32d2d;
+      --info-bg:    #e6f1fb; --info-text:    #185fa5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #1e1e1c;
+        --bg2:       #272725;
+        --bg3:       #2f2f2c;
+        --text:      #e8e6df;
+        --text2:     #9c9a92;
+        --text3:     #6a6a64;
+        --border:    rgba(255,255,255,0.1);
+        --border2:   rgba(255,255,255,0.2);
+
+        --success-bg: #173404; --success-text: #c0dd97;
+        --warning-bg: #412402; --warning-text: #fac775;
+        --danger-bg:  #501313; --danger-text:  #f7c1c1;
+        --info-bg:    #042c53; --info-text:    #b5d4f4;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header { margin-bottom: 24px; }
+    header h1 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    header p  { font-size: 13px; color: var(--text2); }
+
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    .bc-public      { background: var(--success-bg); color: var(--success-text); }
+    .bc-restricted  { background: var(--warning-bg); color: var(--warning-text); }
+    .bc-private     { background: var(--danger-bg);  color: var(--danger-text); }
+    .bc-facilitator { background: var(--info-bg);    color: var(--info-text); }
+    .bc-implementer { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border2); }
+    .bc-upublic     { border: 0.5px solid var(--border2); color: var(--text2); background: transparent; }
+    .bc-uprivate    { border: 0.5px dashed var(--border2); color: var(--text3); background: transparent; }
+
+    .note-box {
+      background: var(--bg2);
+      border-left: 2px solid var(--info-text);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 20px;
+    }
+    .note-box strong { color: var(--text); }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .section-label {
+      font-size: 11px; font-weight: 500; color: var(--text3);
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .filter-btn {
+      padding: 4px 12px; border-radius: 99px;
+      border: 0.5px solid var(--border2); font-size: 12px;
+      cursor: pointer; background: transparent; color: var(--text2);
+      transition: all 0.12s;
+    }
+    .filter-btn.active {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border2);
+      font-weight: 500;
+    }
+    .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+
+    .pov-toggle {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--bg2); border-radius: 99px;
+      padding: 3px; border: 0.5px solid var(--border);
+    }
+    .pov-btn {
+      padding: 4px 14px; border-radius: 99px;
+      border: none; font-size: 12px; cursor: pointer;
+      background: transparent; color: var(--text2);
+      transition: all 0.12s;
+    }
+    .pov-btn.active {
+      background: var(--bg); color: var(--text);
+      font-weight: 500;
+      box-shadow: 0 0 0 0.5px var(--border2);
+    }
+
+    .count-label { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+
+    .sc-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.12s;
+      margin-bottom: 7px;
+    }
+    .sc-card:hover { border-color: var(--border2); }
+    .sc-card.open  { border-color: var(--border2); }
+
+    .card-header {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+    }
+    .badges-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .card-meta  { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .chevron    { font-size: 11px; color: var(--text3); }
+
+    .detail-row {
+      display: flex; justify-content: space-between;
+      align-items: baseline; gap: 12px;
+      padding: 6px 0;
+      border-top: 0.5px solid var(--border);
+      font-size: 13px;
+    }
+    .dl { color: var(--text2); flex-shrink: 0; min-width: 110px; }
+    .dv { color: var(--text); text-align: right; }
+    .dn { color: var(--text2); text-align: right; font-style: italic; }
+
+    .anon-pill    { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px; background:var(--danger-bg); color:var(--danger-text); }
+    .visible-pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px; background:var(--success-bg); color:var(--success-text); }
+
+    .detail-panel { margin-top: 10px; }
+
+    footer {
+      margin-top: 32px; text-align: center;
+      font-size: 12px; color: var(--text3);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Community post scenarios</h1>
+    <p>All possible scenarios when a user posts as a community — filtered by community type, role, and viewer perspective.</p>
+  </header>
+
+  <div class="note-box">
+    <strong>Supporter role</strong> cannot post as a community. Only <strong>Facilitators</strong> and <strong>Implementers</strong> can post on behalf of a community.
+  </div>
+
+  <div class="controls">
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <div class="filter-group">
+        <div class="section-label">Community type</div>
+        <div class="pill-row">
+          <button class="filter-btn active" data-f="comm" data-v="all"        onclick="sf('comm','all')">All</button>
+          <button class="filter-btn"        data-f="comm" data-v="Public"     onclick="sf('comm','Public')">Public</button>
+          <button class="filter-btn"        data-f="comm" data-v="Restricted" onclick="sf('comm','Restricted')">Restricted</button>
+          <button class="filter-btn"        data-f="comm" data-v="Private"    onclick="sf('comm','Private')">Private</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="section-label">Role</div>
+        <div class="pill-row">
+          <button class="filter-btn active" data-f="role" data-v="all"         onclick="sf('role','all')">All</button>
+          <button class="filter-btn"        data-f="role" data-v="Facilitator" onclick="sf('role','Facilitator')">Facilitator</button>
+          <button class="filter-btn"        data-f="role" data-v="Implementer" onclick="sf('role','Implementer')">Implementer</button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="section-label">Viewing as</div>
+      <div class="pov-toggle">
+        <button class="pov-btn active" id="pov-follower"    onclick="setPov('follower')">Follower</button>
+        <button class="pov-btn"        id="pov-nonfollower" onclick="setPov('nonfollower')">Non-follower</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="count-label" id="cnt"></div>
+  <div id="grid"></div>
+
+  <footer>Community Post Scenarios — generated with Claude</footer>
+</div>
+
+<script>
+const data = [
+  { id:1,  comm:'Public',     role:'Facilitator', up:'Public',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Full author profile visible' },
+    campaign:  { follower:'Can freely join', nonfollower:'Can freely join' },
+    note:'Full transparency — post and author are both publicly open.' },
+  { id:2,  comm:'Public',     role:'Facilitator', up:'Private',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Author shown as Anonymous' },
+    campaign:  { follower:'Can freely join', nonfollower:'Can freely join' },
+    note:'Post is public, but non-followers see the author as Anonymous.' },
+  { id:3,  comm:'Public',     role:'Implementer', up:'Public',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Full author profile visible' },
+    campaign:  { follower:'Can freely join', nonfollower:'Can freely join' },
+    note:'Same visibility as Facilitator. Implementer cannot invite or remove users.' },
+  { id:4,  comm:'Public',     role:'Implementer', up:'Private',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Author shown as Anonymous' },
+    campaign:  { follower:'Can freely join', nonfollower:'Can freely join' },
+    note:'Post is fully public; non-followers see the author as Anonymous.' },
+  { id:5,  comm:'Restricted', role:'Facilitator', up:'Public',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Full author profile visible' },
+    campaign:  { follower:'Can freely join', nonfollower:'Must request to join' },
+    note:'Restricted only limits campaign access — content and author are fully public.' },
+  { id:6,  comm:'Restricted', role:'Facilitator', up:'Private',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Author shown as Anonymous' },
+    campaign:  { follower:'Can freely join', nonfollower:'Must request to join' },
+    note:'Post visible to all; campaign requires approval; non-followers see author as Anonymous.' },
+  { id:7,  comm:'Restricted', role:'Implementer', up:'Public',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Full author profile visible' },
+    campaign:  { follower:'Can freely join', nonfollower:'Must request to join' },
+    note:'Same content visibility as Facilitator in a restricted community.' },
+  { id:8,  comm:'Restricted', role:'Implementer', up:'Private',
+    postVis:   { follower:'Can see the post', nonfollower:'Can see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Author shown as Anonymous' },
+    campaign:  { follower:'Can freely join', nonfollower:'Must request to join' },
+    note:'Post visible to all; campaign approval required; non-followers see author as Anonymous.' },
+  { id:9,  comm:'Private',    role:'Facilitator', up:'Public',
+    postVis:   { follower:'Can see the post (if community member)', nonfollower:'Cannot see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Cannot see — post not visible' },
+    campaign:  { follower:'Can join (if community member)', nonfollower:'Cannot access — not a member' },
+    note:'Community gates everything. Author profile only reachable by members.' },
+  { id:10, comm:'Private',    role:'Facilitator', up:'Private',
+    postVis:   { follower:'Can see the post (if community member)', nonfollower:'Cannot see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Cannot see — post not visible' },
+    campaign:  { follower:'Can join (if community member)', nonfollower:'Cannot access — not a member' },
+    note:'Double privacy: community gates the post, and author is Anonymous to non-followers regardless.' },
+  { id:11, comm:'Private',    role:'Implementer', up:'Public',
+    postVis:   { follower:'Can see the post (if community member)', nonfollower:'Cannot see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Cannot see — post not visible' },
+    campaign:  { follower:'Can join (if community member)', nonfollower:'Cannot access — not a member' },
+    note:'Implementer cannot invite members, but post rules mirror Facilitator in a private community.' },
+  { id:12, comm:'Private',    role:'Implementer', up:'Private',
+    postVis:   { follower:'Can see the post (if community member)', nonfollower:'Cannot see the post' },
+    authorVis: { follower:'Full author profile visible', nonfollower:'Cannot see — post not visible' },
+    campaign:  { follower:'Can join (if community member)', nonfollower:'Cannot access — not a member' },
+    note:'Most restrictive: private community gates content, and author is Anonymous to non-followers.' },
+];
+
+const commBadge = {
+  Public:     '<span class="badge bc-public">Public community</span>',
+  Restricted: '<span class="badge bc-restricted">Restricted community</span>',
+  Private:    '<span class="badge bc-private">Private community</span>'
+};
+const roleBadge = {
+  Facilitator: '<span class="badge bc-facilitator">Facilitator</span>',
+  Implementer: '<span class="badge bc-implementer">Implementer</span>'
+};
+const upBadge = {
+  Public:  '<span class="badge bc-upublic">Public user</span>',
+  Private: '<span class="badge bc-uprivate">Private user</span>'
+};
+
+const filters = { comm:'all', role:'all' };
+let pov = 'follower';
+const open = new Set();
+
+function sf(type, val) {
+  filters[type] = val;
+  document.querySelectorAll(`[data-f="${type}"]`).forEach(b => b.classList.toggle('active', b.dataset.v === val));
+  render();
+}
+function setPov(val) {
+  pov = val;
+  document.getElementById('pov-follower').classList.toggle('active', val === 'follower');
+  document.getElementById('pov-nonfollower').classList.toggle('active', val === 'nonfollower');
+  render();
+}
+function tog(id) {
+  open.has(id) ? open.delete(id) : open.add(id);
+  render();
+}
+function authorTag(s) {
+  if (s.up === 'Public') return '<span class="visible-pill">Author visible</span>';
+  if (s.comm === 'Private') return pov === 'follower' ? '<span class="visible-pill">Author visible</span>' : '—';
+  return pov === 'follower' ? '<span class="visible-pill">Author visible</span>' : '<span class="anon-pill">Anonymous</span>';
+}
+
+function render() {
+  const list = data.filter(s =>
+    (filters.comm === 'all' || s.comm === filters.comm) &&
+    (filters.role === 'all' || s.role === filters.role)
+  );
+  document.getElementById('cnt').textContent = `Showing ${list.length} of 12 scenarios — click any to expand`;
+  document.getElementById('grid').innerHTML = list.map(s => {
+    const isOpen = open.has(s.id);
+    return `<div class="sc-card ${isOpen ? 'open' : ''}" onclick="tog(${s.id})">
+      <div class="card-header">
+        <div class="badges-row">${commBadge[s.comm]} ${roleBadge[s.role]} ${upBadge[s.up]}</div>
+        <div class="card-meta">${authorTag(s)}<span class="chevron">${isOpen ? '▲' : '▼'}</span></div>
+      </div>
+      ${isOpen ? `<div class="detail-panel">
+        <div class="detail-row"><span class="dl">Post visible to</span><span class="dv">${s.postVis[pov]}</span></div>
+        <div class="detail-row"><span class="dl">Author credit</span><span class="dv">${s.authorVis[pov]}</span></div>
+        <div class="detail-row"><span class="dl">Campaign access</span><span class="dv">${s.campaign[pov]}</span></div>
+        <div class="detail-row"><span class="dl">Note</span><span class="dn">${s.note}</span></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
